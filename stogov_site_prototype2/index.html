@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Андрей Стогов — визитка (prototype)</title>
+
+  <!-- Optional fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#fff;
+      --text:#101828;
+      --muted:#475467;
+      --soft:#98A2B3;
+
+      --card:#fff;
+      --card-2:#F2F4F7;   /* light gray blocks like макеты */
+      --border:#E4E7EC;
+
+      --navy:#25273A;     /* business cards default */
+      --blue:#E8F1FF;     /* wide default card */
+      --accent:#7A6B62;   /* button color from hero */
+      --accent-2:#5C514A;
+
+      --shadow:0 18px 50px rgba(16,24,40,.08);
+      --shadow-2:0 24px 60px rgba(16,24,40,.12);
+
+      --r-lg:22px;
+      --r-xl:28px;
+
+      --container:1200px;
+      --gutter:18px;
+
+      --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:var(--font);
+      overflow:hidden; /* important: we scroll inside .viewport */
+    }
+
+    /* ---------- top nav ---------- */
+    .topbar{
+      position:fixed;
+      top:22px;
+      left:50%;
+      transform:translateX(-50%);
+      width:min(var(--container), calc(100% - 2*var(--gutter)));
+      z-index:50;
+      display:flex;
+      justify-content:center;
+      gap:26px;
+      padding:10px 14px;
+      font-weight:600;
+      letter-spacing:.02em;
+      color:var(--text);
+      user-select:none;
+      pointer-events:auto;
+    }
+    .topbar a{
+      cursor:pointer;
+      text-decoration:none;
+      color:inherit;
+      font-size:13px;
+      padding:10px 6px;
+      border-bottom:2px solid transparent;
+    }
+    .topbar a.active{ border-bottom-color: var(--text); }
+
+    /* ---------- main scroll container (screen-by-screen) ---------- */
+    .viewport{
+      height:100vh;
+      overflow-y:auto;
+      scroll-snap-type:y mandatory;
+      scroll-behavior:smooth;
+    }
+    .viewport::-webkit-scrollbar{ width:0; height:0; }
+
+    .screen{
+      height:100vh;
+      scroll-snap-align:start;
+      scroll-snap-stop:always;
+      display:flex;
+      align-items:center;
+    }
+    .wrap{
+      width:min(var(--container), calc(100% - 2*var(--gutter)));
+      margin:0 auto;
+      position:relative;
+    }
+
+    /* ---------- common typographic helpers ---------- */
+    .kicker{
+      font-size:12px;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      color:var(--muted);
+      margin-bottom:10px;
+      font-weight:600;
+    }
+    h1,h2{
+      font-family:var(--display);
+      letter-spacing:-.01em;
+      margin:0;
+    }
+    h1{font-size:64px; line-height:1.02}
+    h2{font-size:56px; line-height:1.05}
+    p{margin:0 0 12px; color:var(--muted); font-size:18px; line-height:1.45}
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:16px 22px;
+      border-radius:999px;
+      background:var(--accent);
+      color:#fff;
+      border:0;
+      font-weight:600;
+      cursor:pointer;
+      box-shadow:var(--shadow);
+    }
+    .btn:hover{ background:var(--accent-2); }
+    .btn .dot{
+      width:22px;height:22px;border-radius:999px;
+      display:grid;place-items:center;
+      background:rgba(255,255,255,.22);
+      font-size:14px;
+    }
+
+    /* ---------- placeholders ---------- */
+    .ph{
+      background:#EAEAEA;
+      border:1px solid #D0D5DD;
+      border-radius:var(--r-lg);
+      display:grid;
+      place-items:center;
+      color:#667085;
+      text-align:center;
+      padding:14px;
+      font-size:13px;
+    }
+    .ph.round{ border-radius:var(--r-xl); }
+    .ph.cutout{
+      border-radius:18px;
+      background:#EFEFEF;
+      border:1px dashed #D0D5DD;
+    }
+
+    /* ---------- HERO ---------- */
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:26px;
+      align-items:stretch;
+    }
+    .hero-card{
+      background:var(--card-2);
+      border-radius:var(--r-xl);
+      padding:54px 56px;
+      min-height:560px;
+      position:relative;
+      overflow:visible; /* so cutout can go out */
+    }
+    .hero-title{ font-size:74px; margin:8px 0 10px; }
+    .hero-sub{ font-size:20px; margin-top:18px; max-width:560px; }
+    .hero-actions{ margin-top:34px; }
+
+    .hero-cutout{
+      position:absolute;
+      right:-10px;
+      bottom:-18px;
+      width:360px;
+      height:520px;
+      border-radius:22px;
+      overflow:hidden;
+      box-shadow:var(--shadow-2);
+      background:#F1F1F1;
+      border:1px solid #D0D5DD;
+    }
+    .hero-cutout .ph{ height:100%; border:0; border-radius:0; background:transparent; }
+
+    .metrics{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:54px;
+      margin-top:36px;
+      padding-top:22px;
+    }
+    .metric .num{
+      font-family:var(--display);
+      font-size:44px;
+      color:var(--text);
+      margin-bottom:12px;
+      font-weight:700;
+    }
+    .metric .line{
+      height:2px;
+      background:var(--text);
+      width:100%;
+      margin:10px 0 14px;
+      opacity:.85;
+    }
+    .metric .cap{
+      font-size:18px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+
+    /* ---------- ABOUT (horizontal 1–4) ---------- */
+    .about{
+      padding-top:24px;
+    }
+    .about-shell{
+      height:100vh;
+      display:flex;
+      align-items:center;
+    }
+    .about-track{
+      width:100%;
+      height:78vh;
+      display:flex;
+      gap:24px;
+      overflow-x:auto;
+      scroll-snap-type:x mandatory;
+      scroll-behavior:smooth;
+      padding-bottom:10px;
+      overscroll-behavior:contain;
+    }
+    .about-track::-webkit-scrollbar{ height:0; }
+    .about-slide{
+      flex:0 0 100%;
+      scroll-snap-align:start;
+      height:100%;
+    }
+    .about-inner{
+      height:100%;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:34px;
+      align-items:center;
+    }
+    .about-title{
+      font-size:44px;
+      font-family:var(--display);
+      margin:0 0 18px;
+      letter-spacing:-.01em;
+    }
+    .bullets{
+      display:flex;
+      flex-direction:column;
+      gap:26px;
+      margin-top:8px;
+    }
+    .bullet{
+      display:grid;
+      grid-template-columns:54px 1fr;
+      gap:18px;
+      align-items:flex-start;
+    }
+    .ico{
+      width:54px;height:54px;border-radius:999px;
+      background:#F2F4F7;
+      border:1px solid #E4E7EC;
+      display:grid;place-items:center;
+      color:#344054;
+      font-weight:700;
+    }
+    .bullet b{ display:block; font-size:18px; color:var(--text); margin-bottom:6px; }
+    .bullet span{ color:var(--muted); font-size:16px; line-height:1.35; }
+
+    .about-dots{
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+      bottom:40px;
+      display:flex;
+      gap:10px;
+      z-index:5;
+    }
+    .dot{
+      width:9px;height:9px;border-radius:999px;
+      background:#D0D5DD;
+      cursor:pointer;
+    }
+    .dot.active{ background:var(--text); }
+
+    /* ---------- BUSINESS SECTION (hover states) ---------- */
+    .biz h2{ margin-bottom:22px; }
+    .biz-grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:22px;
+      margin-top:36px;
+    }
+    .biz-grid .wide{
+      grid-column: 2 / span 2;
+    }
+    .biz-card{
+      height:260px;
+      border-radius:18px;
+      position:relative;
+      overflow:hidden;
+      border:1px solid transparent;
+      box-shadow:var(--shadow);
+      cursor:pointer;
+      transform:translateZ(0);
+    }
+    .biz-front, .biz-back{
+      position:absolute; inset:0;
+      padding:28px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      transition:opacity .18s ease, transform .18s ease;
+    }
+    .biz-front{
+      background:var(--navy);
+      color:#fff;
+      gap:16px;
+      align-items:center;
+      text-align:center;
+    }
+    .biz-front .icon{
+      width:86px;height:86px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.18);
+      display:grid;place-items:center;
+      font-size:30px;
+      opacity:.95;
+    }
+    .biz-front .ttl{
+      font-size:22px;
+      font-weight:700;
+      line-height:1.1;
+    }
+
+    .biz-card.wide .biz-front{
+      background:var(--blue);
+      color:var(--text);
+      border:1px solid #D0D5DD;
+    }
+    .biz-card.wide .biz-front .icon{
+      border-color:rgba(16,24,40,.12);
+    }
+
+    .biz-back{
+      background:#fff;
+      border:1px solid #D0D5DD;
+      color:var(--text);
+      justify-content:flex-start;
+      gap:14px;
+      opacity:0;
+      transform:translateY(6px);
+    }
+    .biz-back h3{
+      margin:0;
+      font-size:20px;
+      line-height:1.15;
+      font-weight:800;
+    }
+    .biz-back p{
+      margin:0;
+      font-size:15px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+    .biz-card:hover .biz-front{ opacity:0; transform:translateY(-6px); }
+    .biz-card:hover .biz-back{ opacity:1; transform:translateY(0); }
+
+    .logos{
+      margin-top:26px;
+      display:flex;
+      gap:26px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .logo-ph{
+      width:92px;height:44px;border-radius:10px;
+      background:#F2F4F7;
+      border:1px solid #E4E7EC;
+      display:grid;place-items:center;
+      color:#667085;
+      font-size:12px;
+    }
+
+    /* ---------- COMMUNITY SECTION ---------- */
+    .community h2{ margin-bottom:18px; }
+    .photos-3{
+      margin-top:34px;
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:22px;
+      align-items:stretch;
+    }
+    .community-cards{
+      margin-top:22px;
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:18px;
+    }
+    .gray-card{
+      background:var(--card-2);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:20px 22px;
+      color:var(--muted);
+      font-size:16px;
+      line-height:1.4;
+    }
+
+    /* ---------- SPHERES (carousel) ---------- */
+    .spheres h2{ margin-bottom:18px; }
+    .carousel{
+      margin-top:36px;
+      position:relative;
+    }
+    .car-viewport{
+      overflow:hidden;
+      border-radius:22px;
+    }
+    .car-track{
+      display:flex;
+      gap:18px;
+      transition: transform .35s ease;
+      will-change: transform;
+    }
+    .sphere-card{
+      flex:0 0 min(720px, 72vw);
+      height:340px;
+      border-radius:22px;
+      overflow:hidden;
+      position:relative;
+      background:#EAEAEA;
+      border:1px solid #D0D5DD;
+    }
+    .sphere-card .img{
+      position:absolute; inset:0;
+      background:#EAEAEA;
+      display:grid; place-items:center;
+      color:#667085;
+      font-size:13px;
+    }
+    .sphere-card .cap{
+      position:absolute;
+      left:18px;
+      right:18px;
+      bottom:18px;
+      background:rgba(255,255,255,.78);
+      border:1px solid rgba(208,213,221,.9);
+      border-radius:14px;
+      padding:14px 14px;
+      backdrop-filter: blur(6px);
+    }
+    .sphere-card .cap b{
+      display:block;
+      color:var(--text);
+      font-size:18px;
+      margin-bottom:6px;
+    }
+    .sphere-card .cap span{
+      display:block;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.3;
+    }
+    .car-btn{
+      position:absolute;
+      top:50%;
+      transform:translateY(-50%);
+      width:44px;height:44px;border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      box-shadow:var(--shadow);
+      cursor:pointer;
+      display:grid;place-items:center;
+      font-size:18px;
+      user-select:none;
+    }
+    .car-btn:hover{ box-shadow:var(--shadow-2); }
+    .car-btn.prev{ left:-10px; }
+    .car-btn.next{ right:-10px; }
+
+    /* ---------- responsive tweaks ---------- */
+    @media (max-width: 980px){
+      h1{font-size:48px}
+      h2{font-size:44px}
+      .hero-grid{ grid-template-columns:1fr; }
+      .hero-card{ padding:34px 26px; min-height:520px; }
+      .hero-cutout{ position:relative; right:auto; bottom:auto; width:100%; height:320px; margin-top:16px; }
+      .metrics{ grid-template-columns:1fr; gap:22px; }
+      .about-inner{ grid-template-columns:1fr; }
+      .biz-grid{ grid-template-columns:1fr; }
+      .biz-grid .wide{ grid-column:auto; }
+      .photos-3{ grid-template-columns:1fr; }
+      .community-cards{ grid-template-columns:1fr; }
+      .car-btn.prev{ left:6px; }
+      .car-btn.next{ right:6px; }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="topbar" aria-label="Навигация">
+    <a data-jump="#hero" class="active">ОБО МНЕ</a>
+    <a data-jump="#business">БИЗНЕС И ПРОЕКТЫ</a>
+    <a data-jump="#community">СФЕРЫ ИНТЕРЕСОВ</a>
+    <a data-jump="#spheres">ЧЕМ МОГУ БЫТЬ ПОЛЕЗЕН</a>
+  </nav>
+
+  <main class="viewport" id="viewport">
+    <!-- HERO -->
+    <section class="screen" id="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-card">
+            <div class="kicker">Предприниматель и руководитель</div>
+            <h1 class="hero-title">Андрей Стогов</h1>
+            <p>Основатель и генеральный директор федеральной компании «Информпроект».</p>
+            <p class="hero-sub">Занимаюсь цифровыми решениями для промышленности</p>
+
+            <div class="hero-actions">
+              <button class="btn" data-jump="#business" type="button">
+                Посмотреть чем я занимаюсь <span class="dot">›</span>
+              </button>
+            </div>
+
+            <!-- cutout (PNG without background) -->
+            <div class="hero-cutout">
+              <div class="ph">PNG-фото Андрея без фона<br>(вылезает за границы блока)</div>
+            </div>
+          </div>
+
+          <!-- metrics in the same screen (like макет) -->
+          <div>
+            <div class="metrics" style="margin-top: 10px;">
+              <div class="metric">
+                <div class="num">26 лет</div>
+                <div class="line"></div>
+                <div class="cap">в предпринимательстве и управлении командами</div>
+              </div>
+              <div class="metric">
+                <div class="num">247</div>
+                <div class="line"></div>
+                <div class="cap">крупных промышленных клиентов и госкорпораций</div>
+              </div>
+              <div class="metric">
+                <div class="num">Бизнес в 5 городах</div>
+                <div class="line"></div>
+                <div class="cap">Москва, Санкт‑Петербург, Пермь, Киров, Магнитогорск</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT 1–4 (horizontal scroll inside a single vertical screen) -->
+    <section class="screen about" id="about">
+      <div class="wrap" style="height:100%; display:flex; align-items:center;">
+        <div class="about-shell" style="width:100%; position:relative;">
+          <div class="about-track" id="aboutTrack" aria-label="Обо мне: 4 экрана">
+            <!-- Slide 1 -->
+            <article class="about-slide" aria-label="Обо мне 1">
+              <div class="about-inner">
+                <div class="ph round" style="height:100%;">Фото/сток: бизнес‑встреча / презентация</div>
+                <div>
+                  <div class="about-title">Про бизнес</div>
+                  <div class="bullets">
+                    <div class="bullet">
+                      <div class="ico">🏆</div>
+                      <div><b>Вывел бизнес в №1</b><span>в дистрибьюторской сети Консорциума «Кодекс» (система «Техэксперт»).</span></div>
+                    </div>
+                    <div class="bullet">
+                      <div class="ico">⚙️</div>
+                      <div><b>Создал линейку проектов</b><span>от цифровых платформ до нейросетевых решений.</span></div>
+                    </div>
+                    <div class="bullet">
+                      <div class="ico">📍</div>
+                      <div><b>Масштабирование и регионы</b><span>опыт развития присутствия компании.</span></div>
+                    </div>
+                    <div class="bullet">
+                      <div class="ico">🧠</div>
+                      <div><b>26 лет соционики в бизнесе</b><span>как практика работы с типами мышления и командными ролями.</span></div>
+                    </div>
+                    <div class="bullet">
+                      <div class="ico">🧩</div>
+                      <div><b>Пересборка управленческого состава</b><span>под стратегию и задачи роста.</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Slide 2 -->
+            <article class="about-slide" aria-label="Обо мне 2">
+              <div class="about-inner">
+                <div>
+                  <div class="about-title">Про подход и мышление</div>
+                  <div class="bullets">
+                    <div class="bullet">
+                      <div class="ico">🧭</div>
+                      <div><b>Личная трансформация</b><span>глубокая работа со стилем управления, ценностями, поведением и ограничениями.</span></div>
+                    </div>
+                    <div class="bullet">
+                      <div class="ico">👥</div>
+                      <div><b>Видение руководителя</b><span>«Команда — главный актив бизнеса, от её качества зависит скорость и масштаб роста».</span></div>
+                    </div>
+                    <div class="bullet">
+                      <div class="ico">🧱</div>
+                      <div><b>Здоровая управленческая среда</b><span>уважение, предсказуемость, ответственность, ясные правила.</span></div>
+                    </div>
+                    <div class="bullet">
+                      <div class="ico">🎤</div>
+                      <div><b>Публичные встречи</b><span>и неформальные предпринимательские мероприятия (клуб «Атланты», форум‑группы).</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="ph round" style="height:100%;">Фото/сток: человек в обсуждении / работа с командой</div>
+              </div>
+            </article>
+
+            <!-- Slide 3 -->
+            <article class="about-slide" aria-label="Обо мне 3">
+              <div class="about-inner">
+                <div>
+                  <div class="about-title">Про образование</div>
+                  <div class="bullets">
+                    <div class="bullet">
+                      <div class="ico">🎓</div>
+                      <div><b>Высшая школа бизнеса МГУ</b><span>Executive MBA (уровень собственников и топ‑руководителей).</span></div>
+                    </div>
+                    <div class="bullet">
+                      <div class="ico">🎓</div>
+                      <div><b>Университет «Синергия»</b><span>программа Executive MBA.</span></div>
+                    </div>
+                    <div class="bullet">
+                      <div class="ico">📚</div>
+                      <div><b>Mail.ru Group</b><span>программы развития руководителей.</span></div>
+                    </div>
+                    <div class="bullet">
+                      <div class="ico">🏛️</div>
+                      <div><b>ВятГТУ</b><span>менеджмент.</span></div>
+                    </div>
+                  </div>
+                  <div style="margin-top:18px; display:grid; grid-template-columns:repeat(4,1fr); gap:12px;">
+                    <div class="ph" style="height:110px;">Диплом</div>
+                    <div class="ph" style="height:110px;">Диплом</div>
+                    <div class="ph" style="height:110px;">Диплом</div>
+                    <div class="ph" style="height:110px;">Диплом</div>
+                  </div>
+                </div>
+                <div class="ph round" style="height:100%;">Фото/сток: «задумчивый руководитель»</div>
+              </div>
+            </article>
+
+            <!-- Slide 4 -->
+            <article class="about-slide" aria-label="Обо мне 4">
+              <div class="about-inner" style="grid-template-columns: 1.1fr .9fr;">
+                <div style="position:relative; height:100%;">
+                  <div class="ph cutout" style="position:absolute; left:-10px; bottom:-10px; width:52%; height:75%;">
+                    Cutout PNG: сноубордист (без фона)<br>«вылезает» за пределы
+                  </div>
+                  <div style="padding-left: 52%; padding-right: 10px;">
+                    <div class="about-title">Про личность</div>
+                    <div class="bullets" style="gap:18px;">
+                      <div class="bullet">
+                        <div class="ico">👨‍👩‍👧‍👦</div>
+                        <div><b>Семья</b><span>женат, двое детей.</span></div>
+                      </div>
+                      <div class="bullet">
+                        <div class="ico">🏂</div>
+                        <div><b>Хобби и интересы</b><span>сноуборд, хоккей, русский бильярд, настольный теннис, гитара, караоке, живые встречи с предпринимателями.</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr; gap:14px;">
+                  <div class="ph" style="height:160px;">Фото 4:3 — бильярд</div>
+                  <div class="ph" style="height:160px;">Фото 4:3 — гитара</div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                    <div class="ph" style="height:160px;">Фото 16:9 — семья</div>
+                    <div class="ph" style="height:160px;">Фото 9:16 — сноуборд</div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- dots -->
+          <div class="about-dots" id="aboutDots" aria-hidden="false">
+            <div class="dot active" data-i="0"></div>
+            <div class="dot" data-i="1"></div>
+            <div class="dot" data-i="2"></div>
+            <div class="dot" data-i="3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUSINESS -->
+    <section class="screen biz" id="business">
+      <div class="wrap">
+        <div class="kicker">Бизнес и проекты</div>
+        <h2>Чем я занимаюсь в бизнесе</h2>
+
+        <div class="biz-grid" aria-label="Карточки направлений (default/hover)">
+          <!-- 1 -->
+          <div class="biz-card" tabindex="0">
+            <div class="biz-front">
+              <div class="icon">🏠</div>
+              <div class="ttl">Дистрибьюторский<br>бизнес</div>
+            </div>
+            <div class="biz-back">
+              <h3>Информпроект и «Техэксперт»</h3>
+              <p>Федеральная компания, внедряющая цифровые решения для работы с нормативно‑технической и научной документацией на промышленных предприятиях и в государственных организациях.</p>
+              <p>Работа с крупными заказчиками, сложными процессами и высокими требованиями к надежности решений.</p>
+            </div>
+          </div>
+
+          <!-- 2 -->
+          <div class="biz-card" tabindex="0">
+            <div class="biz-front">
+              <div class="icon">💡</div>
+              <div class="ttl">Разработка программных<br>решений</div>
+            </div>
+            <div class="biz-back">
+              <h3>Платформа «SIZAM» и цифровые сервисы</h3>
+              <p>Развитие платформенных решений для работы с информацией, знаниями и документами, в том числе с использованием нейросетевых технологий.</p>
+              <p>Фокус на том, как сделать сложные знания доступными и полезными для людей в реальной работе.</p>
+            </div>
+          </div>
+
+          <!-- 3 -->
+          <div class="biz-card" tabindex="0">
+            <div class="biz-front">
+              <div class="icon">🧑‍💼</div>
+              <div class="ttl">Консалтинг</div>
+            </div>
+            <div class="biz-back">
+              <h3>Обучающие и консультационные проекты</h3>
+              <p>Программы для специалистов и руководителей: работа с информацией, управленческие практики, развитие команд.</p>
+              <p>На стыке бизнес‑опыта, методологии и живой практики.</p>
+            </div>
+          </div>
+
+          <!-- 4 -->
+          <div class="biz-card" tabindex="0">
+            <div class="biz-front">
+              <div class="icon">🖥️</div>
+              <div class="ttl">Цифровая<br>трансформация</div>
+            </div>
+            <div class="biz-back">
+              <h3>Новые технологии: VR, нейросети</h3>
+              <p>Эксперименты с VR‑решениями и продуктами на базе нейросетей — поиск способов, как они могут усиливать существующий бизнес и создавать новые возможности.</p>
+            </div>
+          </div>
+
+          <!-- 5 (wide) -->
+          <div class="biz-card wide" tabindex="0">
+            <div class="biz-front">
+              <div class="icon">👥</div>
+              <div class="ttl">Работа с управленческими<br>командами</div>
+            </div>
+            <div class="biz-back">
+              <h3>Работа с управленческими командами</h3>
+              <p>Много лет занимаюсь темой управленческих ролей, ответственности и взаимодействия в командах первой линии.</p>
+              <p>Интересует вопрос: как сделать так, чтобы собственник мог опираться на людей и не тащить всё на себе.</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:26px;">
+          <div style="font-family:var(--display); font-size:44px; letter-spacing:-.01em;">Веду проекты для:</div>
+          <div class="logos" aria-label="Логотипы клиентов (плейсхолдеры)">
+            <div class="logo-ph">КАМАЗ</div>
+            <div class="logo-ph">Ростех</div>
+            <div class="logo-ph">Газпром</div>
+            <div class="logo-ph">Лукойл</div>
+            <div class="logo-ph">РЖД</div>
+            <div class="logo-ph">Норникель</div>
+            <div class="logo-ph">ММК</div>
+            <div class="logo-ph">Метafrax</div>
+            <div class="logo-ph">Уралхим</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMMUNITY -->
+    <section class="screen community" id="community">
+      <div class="wrap">
+        <div class="kicker">Предпринимательское сообщество</div>
+        <h2>Учусь сам и делюсь знаниями с другими</h2>
+        <p style="max-width: 980px;">
+          Для меня важно не только развивать свои проекты, но и быть в среде людей, которые решают похожие задачи:
+          растят бизнес, команды и ищут новые подходы.
+        </p>
+
+        <div class="photos-3" aria-label="Фото из сообщества">
+          <div class="ph" style="height:260px;">Фото: выступление / работа с флипчартом</div>
+          <div class="ph" style="height:260px;">Фото: событие / группа</div>
+          <div class="ph" style="height:260px;">Фото: встреча / фото с человеком</div>
+        </div>
+
+        <div class="community-cards" aria-label="Тезисы про участие в сообществах">
+          <div class="gray-card">
+            Включён в переписки и форум‑группы, где обсуждаем реальные кейсы: рост, команды, технологии, человеческий фактор
+            и короткие решения «с боевых полей» бизнеса.
+          </div>
+          <div class="gray-card">
+            Участвую в клубе «Атланты» и других бизнес‑сообществах: там я делюсь опытом, веду мастер‑классы
+            и обсуждаю управленческие задачи с другими собственниками.
+          </div>
+          <div class="gray-card">
+            Интересен формат живых встреч: разборы, дискуссии, совместные проекты — там, где можно обменяться опытом
+            «собственник‑собственнику», без лишнего пафоса.
+          </div>
+          <div class="gray-card">
+            Прохожу обучение в программах для предпринимателей. Например, в программе развития лидеров «Глубина»
+            Филлипа Гузенюка.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPHERES -->
+    <section class="screen spheres" id="spheres">
+      <div class="wrap">
+        <div class="kicker">Сферы интересов и развития</div>
+        <h2>Мои сферы развития</h2>
+        <p style="max-width: 980px;">
+          Мне важно не только поддерживать текущий бизнес, но и смотреть вперёд:
+          как будут меняться технологии, команды, роль собственника и требования к управлению.
+        </p>
+
+        <div class="carousel" aria-label="Карусель: сферы развития">
+          <button class="car-btn prev" id="carPrev" type="button" aria-label="Назад">‹</button>
+          <button class="car-btn next" id="carNext" type="button" aria-label="Вперёд">›</button>
+
+          <div class="car-viewport">
+            <div class="car-track" id="carTrack">
+              <!-- cards injected from spheres-cards.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- data file (separate, per your request) -->
+  <script src="./spheres-cards.js"></script>
+
+  <script>
+    // --- nav jump
+    const viewport = document.getElementById('viewport');
+    document.querySelectorAll('[data-jump]').forEach(a=>{
+      a.addEventListener('click', ()=>{
+        const target = document.querySelector(a.getAttribute('data-jump'));
+        if(target) target.scrollIntoView({behavior:'smooth'});
+      });
+    });
+
+    // --- active nav on scroll
+    const navLinks = Array.from(document.querySelectorAll('.topbar a'));
+    const sections = Array.from(document.querySelectorAll('.screen'));
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(!e.isIntersecting) return;
+        const id = '#'+e.target.id;
+        navLinks.forEach(l=>l.classList.toggle('active', l.getAttribute('data-jump')===id || (id==='#hero' && l.getAttribute('data-jump')==='#hero')));
+      });
+    }, {root: viewport, threshold: 0.6});
+    sections.forEach(s=>io.observe(s));
+
+    // --- ABOUT horizontal wheel mapping (vertical wheel => horizontal scroll inside about)
+    const aboutTrack = document.getElementById('aboutTrack');
+    const aboutDots = Array.from(document.querySelectorAll('#aboutDots .dot'));
+
+    function setDotByScroll(){
+      const w = aboutTrack.clientWidth;
+      const i = Math.round(aboutTrack.scrollLeft / Math.max(1,w));
+      aboutDots.forEach((d,idx)=>d.classList.toggle('active', idx===i));
+    }
+    aboutTrack.addEventListener('scroll', ()=>{ window.requestAnimationFrame(setDotByScroll); });
+
+    aboutDots.forEach(d=>{
+      d.addEventListener('click', ()=>{
+        const i = Number(d.dataset.i || 0);
+        aboutTrack.scrollTo({left: i*aboutTrack.clientWidth, behavior:'smooth'});
+      });
+    });
+
+    // wheel -> horizontal, but allow vertical when at edges
+    aboutTrack.addEventListener('wheel', (e)=>{
+      const dy = e.deltaY;
+      if(Math.abs(dy) < 2) return;
+      const max = aboutTrack.scrollWidth - aboutTrack.clientWidth;
+      const atStart = aboutTrack.scrollLeft <= 0;
+      const atEnd = aboutTrack.scrollLeft >= max - 1;
+
+      // if we can scroll horizontally in this direction — consume wheel
+      if((dy > 0 && !atEnd) || (dy < 0 && !atStart)){
+        e.preventDefault();
+        aboutTrack.scrollLeft += dy;
+      }
+      // else: let it bubble -> vertical scroll to next/prev screen
+    }, {passive:false});
+
+    // --- SPHERES carousel render + controls
+    const carTrack = document.getElementById('carTrack');
+    const cards = (window.SPHERES_CARDS || []);
+    const state = { index: 0 };
+
+    function renderCards(){
+      carTrack.innerHTML = cards.map((c, idx)=>`
+        <article class="sphere-card" data-idx="${idx}">
+          <div class="img">Фото/сток: ${c.imageHint}</div>
+          <div class="cap">
+            <b>${c.title}</b>
+            <span>${c.text}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function updateCarousel(){
+      const card = carTrack.querySelector('.sphere-card');
+      if(!card) return;
+      const cardW = card.getBoundingClientRect().width;
+      const gap = 18;
+      const x = -state.index * (cardW + gap);
+      carTrack.style.transform = `translateX(${x}px)`;
+    }
+
+    function clampIndex(){
+      const maxIndex = Math.max(0, cards.length - 1);
+      state.index = Math.min(maxIndex, Math.max(0, state.index));
+    }
+
+    document.getElementById('carPrev').addEventListener('click', ()=>{
+      state.index -= 1; clampIndex(); updateCarousel();
+    });
+    document.getElementById('carNext').addEventListener('click', ()=>{
+      state.index += 1; clampIndex(); updateCarousel();
+    });
+
+    window.addEventListener('resize', ()=>{ updateCarousel(); });
+
+    renderCards();
+    updateCarousel();
+  </script>
+</body>
+</html>
